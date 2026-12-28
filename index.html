@@ -98,6 +98,17 @@ let S, canSave = true;
 try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); }
 catch { S = seed(); canSave = false; }
 
+// Adds these weights once, without replacing any you already entered.
+if(canSave && !S.addedWeights){
+  const W={"2026-10-29":155,"2026-11-06":152.5,"2026-11-11":153.5,"2026-12-02":153.0,"2026-12-04":154.2,"2026-12-21":149};
+  for(const [d,w] of Object.entries(W)){
+    const e=S.days[d] ||= {m:null,n:null,activity:"",feelings:[],notes:"",star:false,learning:""};
+    if(e.m==null) e.m=w;
+  }
+  S.addedWeights=true;
+  try { localStorage.setItem("christinas-journal-v1", JSON.stringify(S)); } catch {}
+}
+
 let tab = "today", date = iso(new Date()), filter = "all";
 const open = new Set();   // accordion panels that stay open across re-renders
 
@@ -127,7 +138,7 @@ const addDays = (d,n) => { const x=parse(d); x.setDate(x.getDate()+n); return is
 const between = (a,b) => Math.round((parse(b)-parse(a))/864e5);
 const short = d => fmt(d,{month:"short",day:"numeric",year:d.slice(0,4)===iso(new Date()).slice(0,4)?undefined:"numeric"});
 
-const FIRST = "2026-12-21";   // the slider never goes back further than this
+const FIRST = "2026-10-29";   // the slider never goes back further than this
 function bounds(){
   const rows=weighed(), today=iso(new Date()), min=FIRST;
   const max = rows.length && rows[rows.length-1] > today ? rows[rows.length-1] : today;
